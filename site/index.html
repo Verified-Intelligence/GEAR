@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GEAR: GPU Global Solver</title>
+<title>GEAR: A GPU-Accelerated Global Solver for Bounded Continuous Nonlinear Programs via Linear Bound Propagation</title>
 <meta name="description" content="GEAR turns the linear bound propagation of neural network verification into a GPU global solver for nonlinear programs: 421 of 505 instances certified in 180 s, with every log, model and score released.">
+<link rel="canonical" href="https://verified-intelligence.github.io/GEAR/">
+<meta name="citation_title" content="GEAR: A GPU-Accelerated Global Solver for Bounded Continuous Nonlinear Programs via Linear Bound Propagation">
+<meta name="citation_author" content="Duo Zhou">
+<meta name="citation_author" content="Hesun Chen">
+<meta name="citation_author" content="Xiangru Zhong">
+<meta name="citation_author" content="Grani A. Hanasusanto">
+<meta name="citation_author" content="Huan Zhang">
+<meta name="citation_publication_date" content="2026/11/07">
+<meta name="citation_conference_title" content="Advances in Neural Information Processing Systems (NeurIPS 2026)">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2611.10487">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -37,10 +47,7 @@ code, pre { font-family:var(--mono); }
                    linear-gradient(to bottom, rgb(4 9 7 / .55), transparent 18%, transparent 74%, rgb(4 9 7 / .78)); }
 .toplinks { position:absolute; top:calc(env(safe-area-inset-top, 0px) + 14px); right:24px; display:flex; gap:6px 26px; flex-wrap:wrap;
             justify-content:flex-end; font:400 1.06rem var(--title); }
-.toplinks a, .toplinks span { display:inline-flex; align-items:center; gap:8px; color:#fff; text-decoration:none; padding:6px 2px; }
-.toplinks span { color:rgb(255 255 255 / .62); }
-.toplinks span small { font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; border:1px solid rgb(255 255 255 / .35);
-                       border-radius:999px; padding:1px 7px; }
+.toplinks a { display:inline-flex; align-items:center; gap:8px; color:#fff; text-decoration:none; padding:6px 2px; }
 .toplinks svg { width:19px; height:19px; flex:none; }
 .toplinks a:hover { color:#9ff0cf; }
 .hero-body { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
@@ -70,6 +77,9 @@ code, pre { font-family:var(--mono); }
   .jump a { flex:none; padding:8px 16px; font-size:.95rem; }
   .hud { bottom:78px; font-size:11px; left:16px; }
   .hero-body { padding-bottom:170px; }
+}
+@media (max-width:360px) {
+  .toplinks { column-gap:12px; font-size:.875rem; }
 }
 
 /* ---------------------------------------------------------------- body sections */
@@ -239,8 +249,10 @@ footer { margin:80px auto 0; padding:28px 16px 48px; border-top:1px solid var(--
   <canvas id="bb" aria-hidden="true"></canvas>
   <div class="veil"></div>
   <nav class="toplinks" aria-label="Links">
-    <span title="The paper link will be added here"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5ZM7 13h10v1.6H7V13Zm0 3.6h10v1.6H7v-1.6Z"/></svg>Paper <small>soon</small></span>
-    <span title="The arXiv link will be added here"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 3h3.1l4.7 6.6L16.7 3h3.1l-6.2 8.7L20 21h-3.1l-4.9-7-4.9 7H4l6.4-9.3L4.2 3Z"/></svg>arXiv <small>soon</small></span>
+    <a href="https://arxiv.org/pdf/2611.10487"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5ZM7 13h10v1.6H7V13Zm0 3.6h10v1.6H7v-1.6Z"/></svg>Paper (PDF)</a>
+    <a href="https://arxiv.org/abs/2611.10487"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 3h3.1l4.7 6.6L16.7 3h3.1l-6.2 8.7L20 21h-3.1l-4.9-7-4.9 7H4l6.4-9.3L4.2 3Z"/></svg>arXiv</a>
+    <a href="tutorial.html">Tutorial &amp; API</a>
+    <a href="#poster">Poster</a>
     <a href="https://github.com/Verified-Intelligence/GEAR"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>Code &amp; logs</a>
   </nav>
   <div class="hero-body">
@@ -251,7 +263,7 @@ footer { margin:80px auto 0; padding:28px 16px 48px; border-top:1px solid var(--
     <p class="af">University of Illinois Urbana-Champaign</p>
   </div>
   <p class="hud" id="hud">Branch-and-bound on a 2-D toy problem, running in your browser.</p>
-  <nav class="jump" aria-label="Sections"><a href="#overview">Overview</a><a href="#method">How it works</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#reproduce">Reproduce</a><a href="tutorial.html">Tutorial</a><a href="atlas.html">Gap atlas</a></nav>
+  <nav class="jump" aria-label="Sections"><a href="#overview">Overview</a><a href="#method">How it works</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#reproduce">Reproduce</a><a href="tutorial.html">Tutorial &amp; API</a><a href="atlas.html">Gap atlas</a><a href="#cite">BibTeX</a></nav>
 </header>
 
 <main>
@@ -451,13 +463,26 @@ bash harness/run_campaign.sh     <span class="c"># all solvers: tuning, then the
   </ol>
 </section>
 
+<section class="s" id="poster" aria-labelledby="h-poster">
+  <h2 id="h-poster">Poster</h2>
+  <figure class="figure wrap">
+    <a href="figures/gear-poster.png"><img src="figures/gear-poster.png" alt="GEAR NeurIPS 2026 poster: problem formulation, GPU linear bound propagation, five solver uses, benchmark results and Python API." width="2719" height="1744" loading="lazy"></a>
+    <figcaption>NeurIPS 2026 poster. <a href="https://uillinoisedu-my.sharepoint.com/:p:/r/personal/duozhou2_illinois_edu/Documents/GEAR_NeurIPS2026_Poster.pptx?d=we1ba6e8e98124725b674ee89690f207a&amp;csf=1&amp;web=1&amp;e=D3gKem">PowerPoint source (sign-in required)</a>. Screenshot: <a href="figures/gear-poster.png">view full size</a> or <a href="figures/gear-poster.png" download>download PNG</a>.</figcaption>
+  </figure>
+</section>
+
 <section class="s" id="cite" aria-labelledby="h-cite">
   <h2 id="h-cite">BibTeX</h2>
+  <p class="cap">NeurIPS 2026 &middot; <a href="https://arxiv.org/abs/2611.10487">arXiv:2611.10487</a> &middot; <a href="https://arxiv.org/pdf/2611.10487">Paper (PDF)</a></p>
   <div class="narrow code"><pre><code>@inproceedings{zhou2026gear,
   title     = {{GEAR}: A {GPU}-Accelerated Global Solver for Bounded Continuous Nonlinear Programs via Linear Bound Propagation},
   author    = {Zhou, Duo and Chen, Hesun and Zhong, Xiangru and Hanasusanto, Grani A. and Zhang, Huan},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2026}
+  year      = {2026},
+  eprint    = {2611.10487},
+  archivePrefix = {arXiv},
+  primaryClass = {math.OC},
+  url       = {https://arxiv.org/abs/2611.10487}
 }</code></pre><button type="button">Copy</button></div>
 </section>
 </main>

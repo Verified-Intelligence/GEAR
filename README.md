@@ -1,6 +1,8 @@
 # GEAR
 Repo for GEAR: A GPU-Accelerated Global Solver for Bounded Continuous Nonlinear Programs via Linear Bound Propagation
 
+NeurIPS 2026 · [Paper (PDF)](https://arxiv.org/pdf/2611.10487) · [arXiv:2611.10487](https://arxiv.org/abs/2611.10487) · [Tutorial & API](https://verified-intelligence.github.io/GEAR/tutorial.html) · [Poster](https://verified-intelligence.github.io/GEAR/#poster)
+
 Project page: https://verified-intelligence.github.io/GEAR/ (results, analysis and how to reproduce every number), with the gap atlas at
 https://verified-intelligence.github.io/GEAR/atlas.html (all 505 instances for GEAR and the 12 AMPL solvers, any subset selectable:
 certification under the paper's scoring, gap-vs-time curves, formulations, commands and logs). Source of both in `site/`.
@@ -16,7 +18,8 @@ certification under the paper's scoring, gap-vs-time curves, formulations, comma
 | `site/` | source of the project page |
 
 Installation, a quick start, the Python API and how to reproduce the paper's run are in the
-[wiki](https://github.com/Verified-Intelligence/GEAR/wiki) and in `solver/README.md`.
+[Tutorial & API](https://verified-intelligence.github.io/GEAR/tutorial.html), the
+[wiki](https://github.com/Verified-Intelligence/GEAR/wiki) and `solver/README.md`.
 
 ## Logs
 
