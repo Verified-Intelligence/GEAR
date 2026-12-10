@@ -3,7 +3,7 @@ name: Deploy the gap atlas to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'skills/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Include the agent skill
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          Path('site/skills').mkdir(parents=True, exist_ok=True)
+          shutil.copytree('skills/gear', 'site/skills/gear')
+          shutil.make_archive('site/skills/gear', 'zip', 'skills', 'gear')
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

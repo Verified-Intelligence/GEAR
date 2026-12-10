@@ -263,7 +263,7 @@ footer { margin:80px auto 0; padding:28px 16px 48px; border-top:1px solid var(--
     <p class="af">University of Illinois Urbana-Champaign</p>
   </div>
   <p class="hud" id="hud">Branch-and-bound on a 2-D toy problem, running in your browser.</p>
-  <nav class="jump" aria-label="Sections"><a href="#overview">Overview</a><a href="#method">How it works</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#reproduce">Reproduce</a><a href="tutorial.html">Tutorial &amp; API</a><a href="atlas.html">Gap atlas</a><a href="#cite">BibTeX</a></nav>
+  <nav class="jump" aria-label="Sections"><a href="#overview">Overview</a><a href="#method">How it works</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#reproduce">Reproduce</a><a href="tutorial.html">Tutorial &amp; API</a><a href="atlas.html">Gap atlas</a><a href="#agents">Agent skill</a><a href="#cite">BibTeX</a></nav>
 </header>
 
 <main>
@@ -461,6 +461,20 @@ bash harness/run_campaign.sh     <span class="c"># all solvers: tuning, then the
         <tr><td><code>site/</code></td><td>this page and the gap atlas</td></tr>
       </table></div></li>
   </ol>
+</section>
+
+<section class="s" id="agents" aria-labelledby="h-agents">
+  <div class="narrow">
+    <h2 id="h-agents">Use GEAR with your coding agent</h2>
+    <p>Install the GEAR skill to help an agent formulate bounded nonlinear programs, choose the standalone or &alpha;,&beta;-CROWN API, and check feasible points against certified bounds.</p>
+    <p><a href="skills/gear.zip" download>Download skill ZIP</a> &middot; <a href="skills/gear/SKILL.md">Read SKILL.md</a> &middot; <a href="https://github.com/Verified-Intelligence/GEAR/tree/main/skills/gear">View on GitHub</a></p>
+    <p>Extract the <code>gear/</code> folder into your agent&rsquo;s skills directory (Codex default: <code>~/.codex/skills/</code>), then invoke <code>$gear</code>. Other agents can read <code>SKILL.md</code> and its linked references directly. For example:</p>
+    <div class="code"><pre><code>Use $gear to minimize (x0 - 1)^2 + (x1 - 0.5)^2
+subject to x0 + x1 &lt;= 1 and -2 &lt;= x0, x1 &lt;= 2.
+Use the alpha-beta-CROWN integration on CPU with a 30-second budget.
+Report the feasible point, certified lower bound, gap and feasibility check.</code></pre><button type="button">Copy</button></div>
+    <p>The skill includes setup instructions and a runnable smoke example for each API. It explains the integrated API&rsquo;s constraint direction, float64 precision, and the difference between a feasible point and a global certificate.</p>
+  </div>
 </section>
 
 <section class="s" id="poster" aria-labelledby="h-poster">

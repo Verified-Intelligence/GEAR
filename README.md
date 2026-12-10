@@ -15,11 +15,30 @@ certification under the paper's scoring, gap-vs-time curves, formulations, comma
 | `benchmarks/` | the 505 benchmark instances in the format GEAR reads, with manifest and checksums; see `benchmarks/README.md` |
 | `logs/` | solver logs and per-instance results behind the paper's tables |
 | `baselines/` | the 12 AMPL baseline solvers: models, configurations, harness and results |
+| `skills/gear/` | agent skill for modeling, running GEAR, and interpreting certified results through either Python API |
 | `site/` | source of the project page |
 
 Installation, a quick start, the Python API and how to reproduce the paper's run are in the
 [Tutorial & API](https://verified-intelligence.github.io/GEAR/tutorial.html), the
 [wiki](https://github.com/Verified-Intelligence/GEAR/wiki) and `solver/README.md`.
+
+## Agent skill
+
+[skills/gear/SKILL.md](skills/gear/SKILL.md) teaches a coding agent to formulate bounded continuous nonlinear programs,
+choose the standalone GEAR API or the alpha-beta-CROWN `GEARSolver`, run a solve, and check the original model's
+feasibility and global gap. It includes a runnable smoke example for each API.
+
+For Codex, copy the skill from this repository root into your skills directory:
+
+```bash
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+cp -R skills/gear "${CODEX_HOME:-$HOME/.codex}/skills/"
+```
+
+Invoke it with `$gear`, for example: “Use $gear to solve my bounded nonlinear program with the alpha-beta-CROWN
+integration and report the feasible point, certified bound and gap.” Other agents can read `SKILL.md` and its linked
+references directly. The [website](https://verified-intelligence.github.io/GEAR/#agents) provides the same skill as a
+[ZIP download](https://verified-intelligence.github.io/GEAR/skills/gear.zip) and [readable instructions](https://verified-intelligence.github.io/GEAR/skills/gear/SKILL.md).
 
 ## Logs
 
