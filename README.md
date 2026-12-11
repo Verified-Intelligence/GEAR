@@ -15,30 +15,35 @@ certification under the paper's scoring, gap-vs-time curves, formulations, comma
 | `benchmarks/` | the 505 benchmark instances in the format GEAR reads, with manifest and checksums; see `benchmarks/README.md` |
 | `logs/` | solver logs and per-instance results behind the paper's tables |
 | `baselines/` | the 12 AMPL baseline solvers: models, configurations, harness and results |
-| `skills/gear/` | agent skill for modeling, running GEAR, and interpreting certified results through either Python API |
+| `.agents/skills/gear/` | built-in agent workflow: problem formulation, PyTorch computation graph, GEAR solve and result checking |
+| `run_gear.py` | start that workflow with a problem description through Codex CLI |
 | `site/` | source of the project page |
 
 Installation, a quick start, the Python API and how to reproduce the paper's run are in the
 [Tutorial & API](https://verified-intelligence.github.io/GEAR/tutorial.html), the
 [wiki](https://github.com/Verified-Intelligence/GEAR/wiki) and `solver/README.md`.
 
-## Agent skill
+## Solve a problem with an agent
 
-[skills/gear/SKILL.md](skills/gear/SKILL.md) teaches a coding agent to formulate bounded continuous nonlinear programs,
-choose the standalone GEAR API or the alpha-beta-CROWN `GEARSolver`, run a solve, and check the original model's
-feasibility and global gap. It includes a runnable smoke example for each API.
+The `gear` skill is built into this checkout at `.agents/skills/gear/`; Codex discovers it automatically.
+Describe the objective, finite variable bounds and constraints, and the agent completes:
 
-For Codex, copy the skill from this repository root into your skills directory:
+**Problem formulation -> PyTorch computation graph -> GEAR solve -> feasibility and bound checks.**
+
+With Codex CLI installed and signed in, start a run from the repository root:
 
 ```bash
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R skills/gear "${CODEX_HOME:-$HOME/.codex}/skills/"
+python3 run_gear.py "Minimize (x0-1)^2+(x1-0.5)^2 with x0+x1<=1 and both variables in [-2,2]. Use CPU and a 30-second budget."
 ```
 
-Invoke it with `$gear`, for example: “Use $gear to solve my bounded nonlinear program with the alpha-beta-CROWN
-integration and report the feasible point, certified bound and gap.” Other agents can read `SKILL.md` and its linked
-references directly. The [website](https://verified-intelligence.github.io/GEAR/#agents) provides the same skill as a
-[ZIP download](https://verified-intelligence.github.io/GEAR/skills/gear.zip) and [readable instructions](https://verified-intelligence.github.io/GEAR/skills/gear/SKILL.md).
+The run creates the mathematical formulation, model/run script, readable computation graph, result JSON and solver log.
+It reuses an existing compatible environment when available and follows the solver's dependency instructions otherwise.
+`python3 run_gear.py` starts the small example above; `--print-prompt` shows the task without starting an agent.
+The launcher preserves your Codex model and permission settings.
+
+In an existing agent session, ask `$gear` to solve your problem directly. The
+[project page](https://verified-intelligence.github.io/GEAR/#agents) also opens a prefilled problem-to-solve task in
+Codex desktop; send it there to begin execution.
 
 ## Logs
 

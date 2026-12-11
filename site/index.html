@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="agent-run.js"></script>
 <style>
 /* one deliberate look: a dark live hero over a white paper body */
 :root {
@@ -216,6 +217,17 @@ tr.gear .tb i { background:var(--gear); }
 .code button { position:absolute; top:10px; right:10px; font:500 12px var(--title); padding:4px 11px; border-radius:999px; border:0;
                background:rgb(255 255 255 / .12); color:#e8efeb; cursor:pointer; }
 .code button:hover { background:rgb(255 255 255 / .22); }
+.agent-flow { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; list-style:none; padding:0; margin:28px 0; }
+.agent-flow li { border-top:2px solid var(--accent); padding-top:12px; }
+.agent-flow b { display:block; color:var(--strong); font:500 1.12rem var(--title); margin-bottom:6px; }
+.agent-flow span { font-size:.95rem; }
+.agent-run label { display:block; font-weight:600; color:var(--strong); margin-bottom:8px; }
+.agent-run textarea { display:block; width:100%; min-height:150px; resize:vertical; padding:14px; border:1px solid #bcc7c1; border-radius:12px; background:var(--card); color:var(--ink); font:1rem/1.65 var(--body); }
+.agent-run textarea:focus-visible, .agent-launch:focus-visible { outline:3px solid #92cdb5; outline-offset:3px; }
+.agent-launch { display:inline-flex; margin-top:16px; padding:11px 22px; border-radius:999px; background:var(--accent); color:#fff; font:500 1rem var(--title); text-decoration:none; }
+.agent-launch:hover { background:#095b3f; }
+.agent-hint { font-size:.9rem; color:var(--muted); margin-top:12px; }
+@media (max-width:600px) { .agent-flow { grid-template-columns:1fr; gap:14px; } }
 .files { width:100%; border-collapse:collapse; font-size:.94rem; margin:10px 0 0; }
 .files td { padding:8px 12px 8px 0; border-bottom:1px solid var(--line); vertical-align:top; }
 .files td:first-child { padding-right:18px; }
@@ -465,15 +477,19 @@ bash harness/run_campaign.sh     <span class="c"># all solvers: tuning, then the
 
 <section class="s" id="agents" aria-labelledby="h-agents">
   <div class="narrow">
-    <h2 id="h-agents">Use GEAR with your coding agent</h2>
-    <p>Install the GEAR skill to help an agent formulate bounded nonlinear programs, choose the standalone or &alpha;,&beta;-CROWN API, and check feasible points against certified bounds.</p>
-    <p><a href="skills/gear.zip" download>Download skill ZIP</a> &middot; <a href="skills/gear/SKILL.md">Read SKILL.md</a> &middot; <a href="https://github.com/Verified-Intelligence/GEAR/tree/main/skills/gear">View on GitHub</a></p>
-    <p>Extract the <code>gear/</code> folder into your agent&rsquo;s skills directory (Codex default: <code>~/.codex/skills/</code>), then invoke <code>$gear</code>. Other agents can read <code>SKILL.md</code> and its linked references directly. For example:</p>
-    <div class="code"><pre><code>Use $gear to minimize (x0 - 1)^2 + (x1 - 0.5)^2
-subject to x0 + x1 &lt;= 1 and -2 &lt;= x0, x1 &lt;= 2.
-Use the alpha-beta-CROWN integration on CPU with a 30-second budget.
-Report the feasible point, certified lower bound, gap and feasibility check.</code></pre><button type="button">Copy</button></div>
-    <p>The skill includes setup instructions and a runnable smoke example for each API. It explains the integrated API&rsquo;s constraint direction, float64 precision, and the difference between a feasible point and a global certificate.</p>
+    <h2 id="h-agents">From your problem to a GEAR solution</h2>
+    <p>Describe your objective, variable bounds and constraints. The agent uses GEAR&rsquo;s built-in workflow to construct and solve your problem.</p>
+    <ol class="agent-flow" aria-label="Problem to solution workflow">
+      <li><b>Formulate the problem</b><span>Turn your description into decision variables, an objective and constraints.</span></li>
+      <li><b>Build the computation graph</b><span>Express the objective and constraint residuals as a PyTorch model.</span></li>
+      <li><b>Solve with GEAR</b><span>Run the solver and check the point, certified bound and remaining gap.</span></li>
+    </ol>
+    <form class="agent-run" id="gear-agent-form">
+      <label for="gear-problem">What would you like to optimize?</label>
+      <textarea id="gear-problem" name="problem" rows="5" required aria-describedby="gear-agent-hint">Minimize (x0 - 1)^2 + (x1 - 0.5)^2, subject to x0 + x1 &lt;= 1, with both variables in [-2, 2]. Use CPU and a 30-second solve budget.</textarea>
+      <a class="agent-launch" id="gear-agent-launch" href="codex://new?originUrl=https%3A%2F%2Fgithub.com%2FVerified-Intelligence%2FGEAR.git&amp;prompt=Use%20the%20built-in%20%24gear%20skill%20to%20formulate%20my%20problem%2C%20build%20its%20PyTorch%20computation%20graph%20and%20solve%20it%20with%20GEAR.">Open in Codex</a>
+      <p class="agent-hint" id="gear-agent-hint">Opens Codex desktop with your problem and the GEAR workflow ready to send. The skill is included in the GEAR checkout.</p>
+    </form>
   </div>
 </section>
 

@@ -1,11 +1,19 @@
 ---
 name: gear
-description: Model and solve bounded continuous nonlinear optimization problems with GEAR, using its standalone Python API or the GEARSolver integrated into alpha-beta-CROWN. Use for GEAR setup, constrained minimization or maximization, certified bounds, and benchmark reproduction.
+description: Turn an optimization problem into a mathematical formulation, a PyTorch computation graph, and a certified GEAR solve. Use for bounded continuous nonlinear minimization or maximization, with the standalone GEAR solver or the GEARSolver integrated into alpha-beta-CROWN.
 ---
 
 # GEAR
 
 Turn the user's bounded continuous nonlinear program into a runnable model, execute it within the requested budget, and report the feasible point and certified bound separately. GEAR uses linear bound propagation and input branch-and-bound; a good local solution alone is not a global certificate.
+
+This skill is part of the GEAR codebase at `.agents/skills/gear/`. Start from the user's problem rather than the bundled smoke example. The primary workflow is **problem -> computation graph -> solve**; read [the modeling walkthrough](references/modeling.md) when building a new problem.
+
+## Problem -> computation graph -> solve
+
+1. **Formulate.** Translate the user's description into named decision variables, finite bounds, objective direction, inequality residuals `g_i(x) <= 0`, and equality residuals `h_j(x) = 0`. Write a short mathematical formulation and an output-index table. Keep units, constants, and every user constraint. Ask only for information that changes the problem and is genuinely missing.
+2. **Build the computation graph.** Implement `[f(x), g_1(x), ..., h_1(x), ...]` in a float64 `torch.nn.Module.forward` with a batch dimension. Each arithmetic operation becomes a graph operation; intermediate values can be reused. Check the output shape and each residual at a known test point. Let GEAR build its solver graph from this model; do not ask the user to export ONNX or write VNNLIB for a new PyTorch problem. Save readable graph text with its output-index mapping. In this checkout's standalone API, `compiled.original.exported().graph_module.graph` exposes the exported source graph after `gr.compile`; for other versions inspect their public graph facilities or label a separate inspection graph as such.
+3. **Solve and verify.** Bind the box and output indices to the selected API, set the requested device and time limit, and execute GEAR. Save the model/run script, graph, effective settings, result JSON and log together. Re-evaluate the original objective, bounds and constraints at the returned point, then report `P`, `D`, the gap, tolerance and maximum violations. A prepared model without an observed run is not a completed solve.
 
 ## Choose the API from the checkout
 

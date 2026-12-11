@@ -1,0 +1,16 @@
+# Working with GEAR
+
+For requests to formulate or solve a bounded nonlinear optimization problem, use
+the repository's `gear` skill at `.agents/skills/gear/SKILL.md`. Follow the full
+workflow: mathematical formulation, a PyTorch computation graph, GEAR solving,
+and original-model feasibility and bound checks. The skill is included in this
+checkout; no separate installation is required.
+
+Put task-specific models, graph exports, results and logs in the task's output
+directory. Keep the released solver and benchmark artifacts unchanged unless
+the user asks to modify them. Use the existing compatible Python environment
+when available; dependency instructions are in `solver/README.md`.
+
+`python3 run_gear.py "<problem description>"` starts a Codex CLI run in this
+repository with that workflow and the supplied problem. `--print-prompt` prints
+the task without starting an agent.

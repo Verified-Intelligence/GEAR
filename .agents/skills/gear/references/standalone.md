@@ -23,7 +23,7 @@ The documented CUDA wheels need a compatible driver for GPU execution. The same 
 After the environment is ready, run the bundled [standalone example](../scripts/standalone_example.py), substituting its absolute installed-skill path when it is outside this checkout:
 
 ```bash
-OMP_NUM_THREADS=1 ./env/bin/python skills/gear/scripts/standalone_example.py --device cpu --time-limit 30
+OMP_NUM_THREADS=1 ./env/bin/python .agents/skills/gear/scripts/standalone_example.py --device cpu --time-limit 30
 ```
 
 It minimizes `(x0-1)^2 + (x1-0.5)^2` on `[-2,2]^2` subject to `x0+x1 <= 1`. The known optimum is `0.125` at `(0.75, 0.25)`. The script checks the certificate and replay and prints a JSON summary after the solver log. Its expected-value checks are specific to this smoke problem; implement the user's model in a separate script.
