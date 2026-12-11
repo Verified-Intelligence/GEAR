@@ -1,13 +1,13 @@
 ---
 name: gear
-description: Formulate and validate an optimization problem from descriptions, papers, schemas and instances, preserving discrete and structural constraints. Build a computation graph and solve with standalone GEAR or alpha-beta-CROWN when the original model is supported; otherwise identify concrete capability gaps.
+description: Formulate and validate optimization problems from descriptions, schemas and instances while preserving domains and constraints. Select GEAR, sparse LP/MILP or routing methods; support equivalent binary encodings and check decoded solutions against original requirements and bounds.
 ---
 
 # GEAR
 
 Understand and validate the user's actual optimization problem before choosing its computational representation. GEAR uses linear bound propagation and input branch-and-bound for bounded continuous nonlinear programs; this skill can also formulate other problem classes and diagnose what the chosen checkout lacks. A good local solution alone is not a global certificate.
 
-This skill is part of the GEAR codebase at `.agents/skills/gear/`. Start from the user's problem rather than the bundled smoke example. The workflow is **understand -> formulate -> validate -> computation graph -> solve**. For a new problem, read [formulation and executable checks](references/formulation.md) first. For FrontierOR tasks, also read [the semantic review cases](references/frontieror.md).
+This skill is part of the GEAR codebase at `.agents/skills/gear/`. Start from the user's problem rather than the bundled smoke example. The workflow is **understand -> formulate -> validate -> choose a representation -> solve**. For a new problem, read [formulation and executable checks](references/formulation.md) first. For FrontierOR tasks, also read [the semantic review cases](references/frontieror.md).
 
 ## Understand -> formulate -> validate
 
@@ -17,13 +17,13 @@ This skill is part of the GEAR codebase at `.agents/skills/gear/`. Start from th
 
 For `--model-only` or an explicit formulation request, deliver those artifacts and a representation plan without starting a solve. Otherwise continue autonomously after validation; no routine user approval is required.
 
-## Computation graph -> solve
+## Select a representation -> solve
 
-4. **Check capabilities and size.** Inspect the actual checkout and write `capabilities.md`: domains, linear/nonlinear structure, dimensions/sparsity, API/operator evidence and resource constraints. Keep missing semantics, missing solver support and performance questions separate. If the original problem is unsupported, deliver its complete formulation/checks and concrete gaps. A relaxed solve is a separate experiment only when requested.
-5. **Build a supported graph.** For a bounded continuous model, read [the PyTorch walkthrough](references/modeling.md), then implement `[f(x), g_1(x), ..., h_1(x), ...]` in a float64 batched `torch.nn.Module`. Preserve a variable/output-index mapping and decoder. Compare the actual graph against the independent evaluator with `--graph-evaluator`, including invalid cases. Let GEAR build its solver graph; no user-authored ONNX or VNNLIB is needed. Save the graph actually exported by the chosen API; in standalone, use `compiled.original.exported().graph_module.graph` after `gr.compile`. Label any separate inspection graph as such.
-6. **Solve and verify.** Bind the box and output indices to the selected API and run within the requested budget. Save effective settings, graph, result JSON and log. Decode and re-evaluate the returned point against the original objective, bounds, domains and constraints. Report `P`, `D`, gap, tolerance and actual violations. Prepared code without an observed run is not a completed solve.
+4. **Select a backend with evidence.** Read [solver selection](references/solver-selection.md). Respect an explicit backend; in `auto`, inspect domains, structure, sparsity and resources before choosing sparse LP/MILP, routing or GEAR. Write `capabilities.md` distinguishing native support, equivalent representations and observed performance. For a small binary model with a GEAR request, read [equivalent binary equalities](references/binary-encoding.md). Keep an unsupported model intact and report concrete gaps. A relaxed solve is a separate experiment only when requested.
+5. **Build the selected representation.** Preserve sparse rows, structured routes or a GEAR graph as appropriate, with packing/output mapping and decoder. On the GEAR route, read [the PyTorch walkthrough](references/modeling.md), implement float64 batched objective/residual outputs, and compare the graph against the independent evaluator with `--graph-evaluator`. Let GEAR build its graph; no user-authored ONNX or VNNLIB is needed. Save the actual exported graph; in standalone use `compiled.original.exported().graph_module.graph`. Label a separate inspection graph as such.
+6. **Solve and check the decoded candidate.** Run the chosen backend within the requested budget, retaining a feasible fallback when available. Save effective settings, representation, raw result and log. Independently evaluate the decoded or repaired point on the original model; use `scripts/verify_candidate.py` to check violations and recompute a gap against an equivalent/relaxation bound when justified. Preserve raw and decoded results separately. Report bounds only when available; a heuristic's candidate does not supply a global certificate. Prepared code without an observed run is not a completed solve.
 
-## Choose the API from the checkout
+## Choose the GEAR API from the checkout
 
 Respect an existing environment or an explicit repository choice. Inspect the checked-out code before writing imports; two different APIs use the name `gear`.
 
@@ -44,7 +44,7 @@ Record the repository commit, interpreter, PyTorch version and imported module p
 - Write each inequality as a residual `g_i(x) <= 0`, with the objective in a separate output. The standalone API assigns output indices through `objective`, `le`, and `eq`. The integrated API instead takes a **property whose complement is the feasible region**: for `g_1 <= 0 AND g_2 <= 0`, use the property `(y[1] > 0) | (y[2] > 0)`. Passing an AND of violation tests is not the same problem. Follow the selected reference for equalities and exact constraint constants.
 - Evaluate the original objective and residuals at a known point before solving when one is available. Preserve the original formulation for the final feasibility check, including any eliminated variables or objective offsets.
 
-## Run and interpret
+## Interpret GEAR results
 
 Use the selected reference's small example to check a new environment. Then solve the user's model with an explicit device and time limit. CPU is sufficient for a smoke check; use CUDA when requested and available. Avoid launching the entire 505-instance suite for a single-problem request. Keep the model, effective options, command and log with the task's output artifacts.
 

@@ -15,7 +15,8 @@ certification under the paper's scoring, gap-vs-time curves, formulations, comma
 | `benchmarks/` | the 505 benchmark instances in the format GEAR reads, with manifest and checksums; see `benchmarks/README.md` |
 | `logs/` | solver logs and per-instance results behind the paper's tables |
 | `baselines/` | the 12 AMPL baseline solvers: models, configurations, harness and results |
-| `.agents/skills/gear/` | built-in agent workflow: problem formulation, PyTorch computation graph, GEAR solve and result checking |
+| `.agents/skills/gear/` | built-in workflow: formulation, semantic checks, solver selection and original-model verification |
+| `examples/frontieror/` | six-family research baselines, original-checker integration and a GEAR binary encoding comparison |
 | `run_gear.py` | start that workflow with a problem description through Codex CLI |
 | `site/` | source of the project page |
 
@@ -28,7 +29,7 @@ Installation, a quick start, the Python API and how to reproduce the paper's run
 The `gear` skill is built into this checkout at `.agents/skills/gear/`; Codex discovers it automatically.
 Describe your problem or supply its sources, and the agent completes:
 
-**Understand -> formulate -> validate semantics -> computation graph -> GEAR solve and original-model checks.**
+**Understand -> formulate -> validate semantics -> choose a solver representation -> solve and check the original model.**
 
 With Codex CLI installed and signed in, start a run from the repository root:
 
@@ -38,11 +39,13 @@ python3 run_gear.py "Minimize (x0-1)^2+(x1-0.5)^2 with x0+x1<=1 and both variabl
 
 The run first creates `formulation.md`, source-linked `model.json`, an independent original-model evaluator,
 known feasible/objective and rejection cases, and `model-checks.json`. It preserves integer domains,
-structural constraints and scenario coupling before inspecting GEAR support. Supported models continue to
-a checked computation graph, solver run and original-model verification; other models receive concrete capability gaps.
+structural constraints and scenario coupling before selecting a backend. In `auto` mode it chooses sparse LP/MILP,
+routing or GEAR by structure. It checks decoded candidates against the original model and recomputes a gap
+only when a usable bound is available. Native support, equivalent encodings and performance are reported separately.
 It reuses an existing compatible environment when available and follows the solver's dependency instructions otherwise.
 `python3 run_gear.py` starts the small example above; `--print-prompt` shows the task without starting an agent.
 The launcher preserves your Codex model and permission settings.
+Use `--backend gear`, `--backend highs` or `--backend routing` to set an explicit preference.
 
 To concentrate on understanding and modeling without compiling or solving:
 
@@ -52,6 +55,8 @@ python3 run_gear.py --model-only "Formulate the problem described in <source or 
 
 The [formulation guide](.agents/skills/gear/references/formulation.md) documents the executable check tool
 and includes an exact-cover example that rejects a fractional solution even when every coverage equation holds.
+The [FrontierOR examples](examples/frontieror/README.md) provide repeatable six-family probes and an
+SPP comparison between native MILP and GEAR's equivalent binary equalities, with original-checker receipts.
 
 In an existing agent session, ask `$gear` to solve your problem directly. The
 [project page](https://verified-intelligence.github.io/GEAR/#agents) also opens a prefilled problem-to-solve task in

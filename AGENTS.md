@@ -4,8 +4,10 @@ For requests to understand, formulate, validate or solve an optimization problem
 the repository's `gear` skill at `.agents/skills/gear/SKILL.md`. Follow the full
 workflow: recover the original requirements, preserve variable domains, formulate
 the model, and run independent semantic checks before choosing a computational
-representation. Build a PyTorch graph and solve with GEAR when supported; report
-concrete capability gaps otherwise. Never silently relax discrete constraints.
+representation. Respect an explicit backend; otherwise select GEAR, sparse
+LP/MILP or routing by model structure. Distinguish native support, equivalent
+encodings and observed performance. Check decoded candidates and recompute any
+gap against the original objective. Never silently relax discrete constraints.
 The skill is included in this checkout; no separate installation is required.
 
 Put task-specific models, graph exports, results and logs in the task's output
@@ -17,3 +19,5 @@ when available; dependency instructions are in `solver/README.md`.
 repository with that workflow and the supplied problem. `--model-only` stops after
 formulation, executable checks and a representation plan. `--print-prompt` prints
 the task without starting an agent.
+`--backend auto|gear|highs|routing` sets the solver preference. Reproducible
+six-family research probes are documented in `examples/frontieror/README.md`.
