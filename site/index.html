@@ -224,6 +224,7 @@ tr.gear .tb i { background:var(--gear); }
 .agent-run label { display:block; font-weight:600; color:var(--strong); margin-bottom:8px; }
 .agent-run textarea { display:block; width:100%; min-height:150px; resize:vertical; padding:14px; border:1px solid #bcc7c1; border-radius:12px; background:var(--card); color:var(--ink); font:1rem/1.65 var(--body); }
 .agent-run textarea:focus-visible, .agent-launch:focus-visible { outline:3px solid #92cdb5; outline-offset:3px; }
+.agent-run .agent-mode { display:flex; align-items:center; gap:9px; margin-top:14px; font-weight:400; }
 .agent-launch { display:inline-flex; margin-top:16px; padding:11px 22px; border-radius:999px; background:var(--accent); color:#fff; font:500 1rem var(--title); text-decoration:none; }
 .agent-launch:hover { background:#095b3f; }
 .agent-hint { font-size:.9rem; color:var(--muted); margin-top:12px; }
@@ -478,15 +479,16 @@ bash harness/run_campaign.sh     <span class="c"># all solvers: tuning, then the
 <section class="s" id="agents" aria-labelledby="h-agents">
   <div class="narrow">
     <h2 id="h-agents">From your problem to a GEAR solution</h2>
-    <p>Describe your objective, variable bounds and constraints. The agent uses GEAR&rsquo;s built-in workflow to construct and solve your problem.</p>
+    <p>Describe your optimization problem or share its source. The agent checks the formulation before building a computation graph and running GEAR.</p>
     <ol class="agent-flow" aria-label="Problem to solution workflow">
-      <li><b>Formulate the problem</b><span>Turn your description into decision variables, an objective and constraints.</span></li>
-      <li><b>Build the computation graph</b><span>Express the objective and constraint residuals as a PyTorch model.</span></li>
-      <li><b>Solve with GEAR</b><span>Run the solver and check the point, certified bound and remaining gap.</span></li>
+      <li><b>Formulate &amp; validate</b><span>Preserve your decisions and constraints. Test known examples and cases that should fail.</span></li>
+      <li><b>Build the computation graph</b><span>Choose a supported representation and check it against the original model.</span></li>
+      <li><b>Solve with GEAR</b><span>Check the solution and certified bound, or explain which capabilities the model needs.</span></li>
     </ol>
     <form class="agent-run" id="gear-agent-form">
       <label for="gear-problem">What would you like to optimize?</label>
       <textarea id="gear-problem" name="problem" rows="5" required aria-describedby="gear-agent-hint">Minimize (x0 - 1)^2 + (x1 - 0.5)^2, subject to x0 + x1 &lt;= 1, with both variables in [-2, 2]. Use CPU and a 30-second solve budget.</textarea>
+      <label class="agent-mode"><input type="checkbox" name="modelOnly">Formulate and validate only</label>
       <a class="agent-launch" id="gear-agent-launch" href="codex://new?originUrl=https%3A%2F%2Fgithub.com%2FVerified-Intelligence%2FGEAR.git&amp;prompt=Use%20the%20built-in%20%24gear%20skill%20to%20formulate%20my%20problem%2C%20build%20its%20PyTorch%20computation%20graph%20and%20solve%20it%20with%20GEAR.">Open in Codex</a>
       <p class="agent-hint" id="gear-agent-hint">Opens Codex desktop with your problem and the GEAR workflow ready to send. The skill is included in the GEAR checkout.</p>
     </form>

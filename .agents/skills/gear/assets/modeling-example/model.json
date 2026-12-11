@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "name": "Small exact-cover modeling example (not a competition instance)",
+  "sources": [{"id": "example", "ref": "instance.json and the hand-constructed cases in cases.json"}],
+  "variables": [{
+    "id": "x", "domain": "binary", "size": 6, "indices": "j = 0,...,5",
+    "lower": 0, "upper": 1, "bounds_source": "Binary selection decisions",
+    "unit": "selection", "sources": ["example"]
+  }],
+  "objective": {
+    "sense": "min", "expression": "sum_j cost[j] * x[j]", "unit": "cost",
+    "sources": ["example"]
+  },
+  "requirements": [
+    {"id": "box", "kind": "bounds", "statement": "Selection coordinates lie in [0,1]",
+     "expression": "0 <= x[j] <= 1 for every j", "variables": ["x"], "sources": ["example"]},
+    {"id": "integrality", "kind": "integrality", "statement": "Rotations are indivisible",
+     "expression": "x[j] is integer for every j", "variables": ["x"], "sources": ["example"]},
+    {"id": "partition", "kind": "equality", "statement": "Every leg is covered exactly once",
+     "expression": "sum_{j: i in covers[j]} x[j] = 1 for every leg i", "variables": ["x"], "sources": ["example"]},
+    {"id": "base", "kind": "inequality", "statement": "Respect optional base side constraints",
+     "expression": "base_lower[b] <= sum_j base[b][j]*x[j] <= base_upper[b] for every b",
+     "variables": ["x"], "sources": ["example"]}
+  ],
+  "assumptions": [],
+  "unresolved": []
+}

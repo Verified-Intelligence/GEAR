@@ -26,9 +26,9 @@ Installation, a quick start, the Python API and how to reproduce the paper's run
 ## Solve a problem with an agent
 
 The `gear` skill is built into this checkout at `.agents/skills/gear/`; Codex discovers it automatically.
-Describe the objective, finite variable bounds and constraints, and the agent completes:
+Describe your problem or supply its sources, and the agent completes:
 
-**Problem formulation -> PyTorch computation graph -> GEAR solve -> feasibility and bound checks.**
+**Understand -> formulate -> validate semantics -> computation graph -> GEAR solve and original-model checks.**
 
 With Codex CLI installed and signed in, start a run from the repository root:
 
@@ -36,10 +36,22 @@ With Codex CLI installed and signed in, start a run from the repository root:
 python3 run_gear.py "Minimize (x0-1)^2+(x1-0.5)^2 with x0+x1<=1 and both variables in [-2,2]. Use CPU and a 30-second budget."
 ```
 
-The run creates the mathematical formulation, model/run script, readable computation graph, result JSON and solver log.
+The run first creates `formulation.md`, source-linked `model.json`, an independent original-model evaluator,
+known feasible/objective and rejection cases, and `model-checks.json`. It preserves integer domains,
+structural constraints and scenario coupling before inspecting GEAR support. Supported models continue to
+a checked computation graph, solver run and original-model verification; other models receive concrete capability gaps.
 It reuses an existing compatible environment when available and follows the solver's dependency instructions otherwise.
 `python3 run_gear.py` starts the small example above; `--print-prompt` shows the task without starting an agent.
 The launcher preserves your Codex model and permission settings.
+
+To concentrate on understanding and modeling without compiling or solving:
+
+```bash
+python3 run_gear.py --model-only "Formulate the problem described in <source or local file>, including its discrete decisions and output contract."
+```
+
+The [formulation guide](.agents/skills/gear/references/formulation.md) documents the executable check tool
+and includes an exact-cover example that rejects a fractional solution even when every coverage equation holds.
 
 In an existing agent session, ask `$gear` to solve your problem directly. The
 [project page](https://verified-intelligence.github.io/GEAR/#agents) also opens a prefilled problem-to-solve task in

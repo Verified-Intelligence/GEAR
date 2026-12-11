@@ -1,6 +1,6 @@
 # From a problem to a computation graph and a solve
 
-Use this walkthrough for a new problem in the GEAR repository. Adapt the mathematical formulation and outputs to the user's actual task. The two API references cover their different constraint conventions.
+Use this walkthrough after [understanding and independently validating the original model](formulation.md) and checking that the chosen GEAR checkout supports it. Adapt the formulation and outputs to the user's actual task. The two API references cover their different constraint conventions. The Torch graph implements an already validated model; it should not decide which original constraints to keep.
 
 ## 1. Formulate the problem
 
@@ -76,6 +76,8 @@ print(result.x, result.replay)
 ```
 
 Save the model and the mathematical formulation/output table beside these outputs. A second inequality becomes another model output and another entry in `le`; use `eq` for an equality output. Set `sense=gr.MAX` when compiling a maximization problem. Keep user-requested budgets and tolerances explicit.
+
+Before solving the actual problem, expose a `graph_check.py` adapter with the same `evaluate(instance, candidate)` interface as the original evaluator. Evaluate `model` on packed float64 inputs, map the outputs back to per-requirement violation magnitudes (including input bounds), and run `check_model.py --graph-evaluator graph_check.py` on the task's cases. Do not implement the original evaluator by calling this adapter: the two paths are meant to catch sign, index, equality and objective errors in each other.
 
 For this example the exact optimum is `0.125` at `(0.75, 0.25)`. Solver points are accepted within the configured feasibility tolerance, so always report actual violations alongside the bounds. Check the original model instead of relying solely on a printed internal status. See the main skill for feasible versus optimal results and for handling timeouts.
 

@@ -255,8 +255,9 @@ footer { margin:80px auto 0; padding:28px 16px 48px; border-top:1px solid var(--
 
 <section class="s" id="agents"><div class="narrow">
   <h2>From a problem to a solve</h2>
-  <p>The GEAR checkout includes an agent workflow for formulating your problem, building its PyTorch computation graph, running GEAR and checking the solution. <a href="index.html#agents">Describe your problem and open it in Codex</a>, or start a run from the repository root:</p>
+  <p>The GEAR checkout includes an agent workflow that reads your problem, preserves its variable domains and constraints, and tests the formulation against independent examples before choosing a computation graph and solver. <a href="index.html#agents">Describe your problem and open it in Codex</a>, or start a run from the repository root:</p>
   <div class="code"><pre><code>python3 run_gear.py "Minimize (x0-1)^2+(x1-0.5)^2 with x0+x1&lt;=1 and both variables in [-2,2]. Use CPU and a 30-second budget."</code></pre><button type="button">Copy</button></div>
+  <p>To focus on understanding and modeling first, add <code>--model-only</code> or select &ldquo;Formulate and validate only&rdquo; on the project page. The run saves the formulation, source-linked variable and constraint metadata, an original-model evaluator and executable checks. It does not start a solver. Unsupported integer or structural constraints are preserved for the later capability assessment.</p>
   <p>This tutorial follows the standalone GEAR release. The built-in workflow also handles the &alpha;,&beta;-CROWN integration when requested.</p>
 </div></section>
 

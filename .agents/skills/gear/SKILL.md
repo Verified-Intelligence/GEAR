@@ -1,19 +1,27 @@
 ---
 name: gear
-description: Turn an optimization problem into a mathematical formulation, a PyTorch computation graph, and a certified GEAR solve. Use for bounded continuous nonlinear minimization or maximization, with the standalone GEAR solver or the GEARSolver integrated into alpha-beta-CROWN.
+description: Formulate and validate an optimization problem from descriptions, papers, schemas and instances, preserving discrete and structural constraints. Build a computation graph and solve with standalone GEAR or alpha-beta-CROWN when the original model is supported; otherwise identify concrete capability gaps.
 ---
 
 # GEAR
 
-Turn the user's bounded continuous nonlinear program into a runnable model, execute it within the requested budget, and report the feasible point and certified bound separately. GEAR uses linear bound propagation and input branch-and-bound; a good local solution alone is not a global certificate.
+Understand and validate the user's actual optimization problem before choosing its computational representation. GEAR uses linear bound propagation and input branch-and-bound for bounded continuous nonlinear programs; this skill can also formulate other problem classes and diagnose what the chosen checkout lacks. A good local solution alone is not a global certificate.
 
-This skill is part of the GEAR codebase at `.agents/skills/gear/`. Start from the user's problem rather than the bundled smoke example. The primary workflow is **problem -> computation graph -> solve**; read [the modeling walkthrough](references/modeling.md) when building a new problem.
+This skill is part of the GEAR codebase at `.agents/skills/gear/`. Start from the user's problem rather than the bundled smoke example. The workflow is **understand -> formulate -> validate -> computation graph -> solve**. For a new problem, read [formulation and executable checks](references/formulation.md) first. For FrontierOR tasks, also read [the semantic review cases](references/frontieror.md).
 
-## Problem -> computation graph -> solve
+## Understand -> formulate -> validate
 
-1. **Formulate.** Translate the user's description into named decision variables, finite bounds, objective direction, inequality residuals `g_i(x) <= 0`, and equality residuals `h_j(x) = 0`. Write a short mathematical formulation and an output-index table. Keep units, constants, and every user constraint. Ask only for information that changes the problem and is genuinely missing.
-2. **Build the computation graph.** Implement `[f(x), g_1(x), ..., h_1(x), ...]` in a float64 `torch.nn.Module.forward` with a batch dimension. Each arithmetic operation becomes a graph operation; intermediate values can be reused. Check the output shape and each residual at a known test point. Let GEAR build its solver graph from this model; do not ask the user to export ONNX or write VNNLIB for a new PyTorch problem. Save readable graph text with its output-index mapping. In this checkout's standalone API, `compiled.original.exported().graph_module.graph` exposes the exported source graph after `gr.compile`; for other versions inspect their public graph facilities or label a separate inspection graph as such.
-3. **Solve and verify.** Bind the box and output indices to the selected API, set the requested device and time limit, and execute GEAR. Save the model/run script, graph, effective settings, result JSON and log together. Re-evaluate the original objective, bounds and constraints at the returned point, then report `P`, `D`, the gap, tolerance and maximum violations. A prepared model without an observed run is not a completed solve.
+1. **Understand.** Read the statement, schemas, checker and small instance when available. Separate data from decisions; identify index sets, units, information stages and required output. Resolve source conflicts with evidence. Ask only for genuinely missing information that changes the problem; continue independent work while waiting.
+2. **Formulate the original problem.** Save `formulation.md` and `model.json`: named continuous/integer/binary variables, bound provenance, original objective and a source-linked requirement ledger with full quantifiers. Preserve exact cover, connectivity, precedence, shared decisions and optional side constraints. Mark assumptions and unresolved questions. Do not relax the model to fit GEAR.
+3. **Validate semantics.** Implement an independent original-model evaluator and hand-checked feasible/objective and rejection cases. Run `scripts/check_model.py` as documented in the formulation reference, saving `model-checks.json`. Reconcile failures with the sources. Record any incomplete coverage honestly; a passing test set is not a proof that no requirement was omitted.
+
+For `--model-only` or an explicit formulation request, deliver those artifacts and a representation plan without starting a solve. Otherwise continue autonomously after validation; no routine user approval is required.
+
+## Computation graph -> solve
+
+4. **Check capabilities and size.** Inspect the actual checkout and write `capabilities.md`: domains, linear/nonlinear structure, dimensions/sparsity, API/operator evidence and resource constraints. Keep missing semantics, missing solver support and performance questions separate. If the original problem is unsupported, deliver its complete formulation/checks and concrete gaps. A relaxed solve is a separate experiment only when requested.
+5. **Build a supported graph.** For a bounded continuous model, read [the PyTorch walkthrough](references/modeling.md), then implement `[f(x), g_1(x), ..., h_1(x), ...]` in a float64 batched `torch.nn.Module`. Preserve a variable/output-index mapping and decoder. Compare the actual graph against the independent evaluator with `--graph-evaluator`, including invalid cases. Let GEAR build its solver graph; no user-authored ONNX or VNNLIB is needed. Save the graph actually exported by the chosen API; in standalone, use `compiled.original.exported().graph_module.graph` after `gr.compile`. Label any separate inspection graph as such.
+6. **Solve and verify.** Bind the box and output indices to the selected API and run within the requested budget. Save effective settings, graph, result JSON and log. Decode and re-evaluate the returned point against the original objective, bounds, domains and constraints. Report `P`, `D`, gap, tolerance and actual violations. Prepared code without an observed run is not a completed solve.
 
 ## Choose the API from the checkout
 
@@ -28,9 +36,9 @@ For a new task without a repository preference, use the alpha-beta-CROWN integra
 
 Record the repository commit, interpreter, PyTorch version and imported module paths. Do not install an unrelated PyPI package named `gear`, or put both checkouts' `gear` directories on the same `PYTHONPATH`. Use the selected checkout's dependency instructions; the standalone release and the integration have different PyTorch requirements.
 
-## Formulate the actual problem
+## Encode a supported continuous problem
 
-- Establish objective direction, every variable's finite lower and upper bound, nonlinear inequalities, equalities and requested tolerances. Ask for bounds when they are missing; inventing a box changes the optimization problem. This skill covers continuous bounded problems, not integer or unbounded optimization.
+- Establish objective direction, every variable's finite lower and upper bound, nonlinear inequalities, equalities and requested tolerances. Ask for missing bounds only when they cannot be derived from the original model. Inventing a box changes the problem. Do not discard integer or structural requirements when a solver cannot enforce them.
 - Express the model as a vectorized `torch.nn.Module`: input shape `[batch, n]`, output shape `[batch, m]`. Keep tensor operations in PyTorch, without NumPy conversion, `.item()`, or data-dependent Python branching inside `forward`.
 - Build and evaluate the model and constraint tensors in float64. Check the admitted domain of `log`, `sqrt`, division and powers over the entire box. Re-express unsupported operations only with an equivalent supported formulation; report a modeling limitation rather than quietly approximating the problem.
 - Write each inequality as a residual `g_i(x) <= 0`, with the objective in a separate output. The standalone API assigns output indices through `objective`, `le`, and `eq`. The integrated API instead takes a **property whose complement is the feasible region**: for `g_1 <= 0 AND g_2 <= 0`, use the property `(y[1] > 0) | (y[2] > 0)`. Passing an AND of violation tests is not the same problem. Follow the selected reference for equalities and exact constraint constants.
